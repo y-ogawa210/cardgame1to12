@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Card Game 1to12</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 20px;
+      background: #f5f7fa;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    .hand {
+      margin: 10px 0;
+    }
+
+    /* カード風UI */
+    .card {
+      display: inline-block;
+      width: 60px;
+      height: 90px;
+      margin: 6px;
+      border-radius: 10px;
+      border: 2px solid #ccc;
+      background: white;
+      font-size: 28px;
+      font-weight: bold;
+      text-align: center;
+      line-height: 90px;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+    }
+
+    /* ログ表示 */
+    #log div {
+      padding: 6px 10px;
+      margin: 4px 0;
+      background: #ffffff;
+      border-left: 4px solid #8bc34a;
+      border-radius: 4px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+
+    /* 最終結果 */
+    #finalResult {
+      margin-top: 20px;
+      font-size: 26px;
+      font-weight: bold;
+      padding: 12px;
+      background: #fff;
+      border-left: 6px solid #4caf50;
+      border-radius: 6px;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>1〜12 カード対戦</h1>
+
+  <div>ラウンド: <span id="round">1</span> / 12</div>
+  <div>あなたの勝ち: <span id="playerWins">0</span>　
+      CPUの勝ち: <span id="cpuWins">0</span></div>
+
+  <h2>あなたの手札</h2>
+  <div id="playerHand" class="hand"></div>
+
+  <h2>ログ</h2>
+  <div id="log"></div>
+
+  <div id="finalResult"></div>
+
+  <script>
+    const playerDeck = shuffle([...Array(12)].map((_, i) => i + 1));
+    const cpuDeck    = shuffle([...Array(12)].map((_, i) => i + 1));
+
+    let round = 1;
+    let playerWins = 0;
+    let cpuWins = 0;
+    let logs = [];
+
+    const playerHandEl = document.getElementById('playerHand');
+    const roundEl = document.getElementById('round');
+    const playerWinsEl = document.getElementById('playerWins');
+    const cpuWinsEl = document.getElementById('cpuWins');
+    const logEl = document.getElementById('log');
+    const finalResultEl = document.getElementById('finalResult');
+
+    renderHand();
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function renderHand() {
+      playerHandEl.innerHTML = '';
+      playerDeck.forEach((cardValue, index) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.textContent = cardValue;
+        card.onclick = () => playRound(index);
+        playerHandEl.appendChild(card);
+      });
+    }
+
+    function playRound(playerIndex) {
+      if (round > 12) return;
+
+      const playerCard = playerDeck.splice(playerIndex, 1)[0];
+
+      // CPUはランダム
+      const cpuIndex = Math.floor(Math.random() * cpuDeck.length);
+      const cpuCard = cpuDeck.splice(cpuIndex, 1)[0];
+
+      let result;
+      if (playerCard > cpuCard) {
+        playerWins++;
+        result = "あなたの勝ち";
+      } else if (playerCard < cpuCard) {
+        cpuWins++;
+        result = "CPUの勝ち";
+      } else {
+        result = "引き分け";
+      }
+
+      logs.push(`Round ${round}: あなた ${playerCard} / CPU ${cpuCard} → ${result}`);
+
+      round++;
+      roundEl.textContent = round <= 12 ? round : 12;
+      playerWinsEl.textContent = playerWins;
+      cpuWinsEl.textContent = cpuWins;
+
+      renderHand();
+      renderLogs();
+
+      if (round > 12) {
+        let final;
+        if (playerWins > cpuWins) final = '最終結果：あなたの勝ち！';
+        else if (playerWins < cpuWins) final = '最終結果：CPUの勝ち…';
+        else final = '最終結果：引き分け';
+
+        finalResultEl.textContent = final;
+      }
+    }
+
+    function renderLogs() {
+      logEl.innerHTML = logs.map(line => `<div>${line}</div>`).join('');
+    }
+  </script>
+
+</body>
+</html>
